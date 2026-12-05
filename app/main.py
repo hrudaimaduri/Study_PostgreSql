@@ -6,22 +6,22 @@ from app.models import Notebook,NotebookCreate,NotebookUpdate
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    create_db_and_tables
+    create_db_and_tables()
     yield
 
 app = FastAPI(title="Study Notes API",lifespan=lifespan)
 
 @app.post("/notebooks",response_model=Notebook,status_code=status.HTTP_201_CREATED)
 def create_notebook(
-    payload: NotebookCreate, session:Session= Depends(get_session)_ -> Notebook:
+    payload: NotebookCreate, session:Session= Depends(get_session)) -> Notebook:
     notebook = Notebook.model_validate(payload)
     session.add(notebook)
     session.commit()
     session.refresh(notebook)
     return notebook
-)
 
-@app.get("/notebooks",response_model=list=Notebook)
+
+@app.get("/notebooks",response_model=list[Notebook])
 def list_notebooks(
     subject: str | None = None,
     is_studied: bool | None = None,
@@ -40,7 +40,7 @@ def get_notebook(
     notebook_id:int , session: Session = Depends(get_session)) -> Notebook:
     notebook = session.get(Notebook,notebook_id)
     if not notebook:
-        raise HTTPException(status_code=404,,detail="Notebook not found.")
+        raise HTTPException(status_code=404,detail="Notebook not found.")
     return notebook
 
 @app.patch("/notebooks/{notebook_id}", response_model=Notebook)
